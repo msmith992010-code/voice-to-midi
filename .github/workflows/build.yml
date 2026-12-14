@@ -1,0 +1,37 @@
+name: Build Mac app
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Test the note engine
+        run: swift test
+
+      - name: Build Voice to MIDI.app
+        run: bash scripts/build_app.sh
+
+      - name: Upload build
+        uses: actions/upload-artifact@v4
+        with:
+          name: Voice-to-MIDI
+          path: build/Voice-to-MIDI.zip
+
+      - name: Publish as the "latest" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest build/Voice-to-MIDI.zip \
+            --title "Voice to MIDI (latest build)" \
+            --notes "Built from ${GITHUB_SHA::7}. Download Voice-to-MIDI.zip, unzip it and move Voice to MIDI to Applications. First launch: see the README." \
+            --target "$GITHUB_SHA"
