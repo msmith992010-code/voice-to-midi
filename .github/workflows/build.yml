@@ -10,7 +10,8 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-15-intel  # arm64 runners are often over capacity; this still builds a universal app
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
 
