@@ -9,6 +9,14 @@ permissions:
   contents: write
 
 jobs:
+  engine-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test the note engine on Linux
+        run: swift --version && swift test --filter VoiceMIDICoreTests
+
   build:
     runs-on: macos-15-intel  # arm64 runners are often over capacity; this still builds a universal app
     timeout-minutes: 40
