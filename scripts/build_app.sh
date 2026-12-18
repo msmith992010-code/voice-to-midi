@@ -1,11 +1,21 @@
 #!/bin/bash
-# Builds "Voice to MIDI.app" (Apple Silicon + Intel) and zips it. Runs on macOS.
+# Builds "Voice to MIDI.app" and zips it. Runs on macOS.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-ARCHS=(--arch arm64 --arch x86_64)
-swift build -c release "${ARCHS[@]}"
-BIN_DIR="$(swift build -c release "${ARCHS[@]}" --show-bin-path)"
+# A universal (Apple Silicon + Intel) build needs the full Xcode app.
+# With only the Command Line Tools, build for this Mac's own chip.
+ARCH_FLAGS=""
+if xcode-select -p 2>/dev/null | grep -q "\.app/"; then
+  ARCH_FLAGS="--arch arm64 --arch x86_64"
+  echo "Xcode found: building for Apple Silicon and Intel"
+else
+  echo "Building for this Mac only (install Xcode for a universal build)"
+fi
+# shellcheck disable=SC2086
+swift build -c release $ARCH_FLAGS
+# shellcheck disable=SC2086
+BIN_DIR="$(swift build -c release $ARCH_FLAGS --show-bin-path)"
 
 APP="build/Voice to MIDI.app"
 rm -rf build
